@@ -1,0 +1,787 @@
+{
+  "schema": 1,
+  "project": "Tectomor",
+  "updated": "2026-12-01",
+  "note": "Tectomor instrument registry modeled on reference_md_protocol/registry/instruments.json. Local CPU modules execute strictly on PSF-2.0 Python, BSD-3-Clause NumPy/SciPy, and MIT Rich. Active remote IBM GPU instruments use open, commercially permissive code and model weights.",
+  "licence_rule": "A remote or local instrument may be enabled by default only after upstream code and model weight licence texts are read and verified.",
+  "commercial_rule": "Active remote third-party instruments require commercial_use='yes', redistributable='yes', text_read=true, and modifiable=true. Disabled historical w06 tools remain recorded for audit traceability.",
+  "stages": [
+    "corpus_extraction",
+    "scaffold_synthesis",
+    "quotient_coupling",
+    "sequence_grammar",
+    "sequence_design",
+    "developability",
+    "folding",
+    "self_consistency",
+    "calibration",
+    "complex_cofolding",
+    "static_interface",
+    "openmm_relaxation",
+    "md_simulation",
+    "multipoint_consolidation",
+    "panel_selection",
+    "provenance"
+  ],
+  "instruments": [
+    {
+      "id": "corpus_extractor",
+      "stage": "corpus_extraction",
+      "execution_tier": "local_cpu",
+      "default_enabled": true,
+      "modifiable": true,
+      "role": "Extracts empirical Chasles screw invariants, dihedrals, secondary structure, capping profiles, and role priors from PDB/mmCIF and ANDD structures.",
+      "upstream": "written here (Tectomor clean-room)",
+      "licence": {
+        "believed": "Arc Science Proprietary",
+        "verified": true,
+        "checked": "2026-12-01",
+        "text_read": true,
+        "name": "Arc Science Proprietary (Clean-room Python + NumPy/SciPy)",
+        "commercial_use": "proprietary",
+        "redistributable": "academic_capsule",
+        "weights_covered": "not applicable",
+        "source": "tectomor/LICENSE-PROPRIETARY.md"
+      },
+      "runs_on": "cpu",
+      "inputs": ["pdb or mmcif files", "optional manifest"],
+      "outputs": ["corpus priors json"],
+      "tectomor_plan": {
+        "kind": "clean-room",
+        "why": "Pure Python + NumPy/SciPy parser and Chasles invariant extractor across 9 regular fold families.",
+        "state": "working",
+        "path": "engine/corpus_extractor.py"
+      }
+    },
+    {
+      "id": "joint_scaffold",
+      "stage": "scaffold_synthesis",
+      "execution_tier": "local_cpu",
+      "default_enabled": true,
+      "modifiable": true,
+      "role": "Maintains synchronized backbone atoms, proper SE(3) frames, sequence, AA logits, disulfides, liability masks, and oracle metrics.",
+      "upstream": "written here (Tectomor clean-room)",
+      "licence": {
+        "believed": "Arc Science Proprietary",
+        "verified": true,
+        "checked": "2026-12-01",
+        "text_read": true,
+        "name": "Arc Science Proprietary (Clean-room Python + NumPy/SciPy)",
+        "commercial_use": "proprietary",
+        "redistributable": "academic_capsule",
+        "weights_covered": "not applicable",
+        "source": "tectomor/LICENSE-PROPRIETARY.md"
+      },
+      "runs_on": "cpu",
+      "inputs": ["backbone atoms", "screw params", "roles", "sequence"],
+      "outputs": ["json", "npz", "pdb", "consistency report"],
+      "tectomor_plan": {
+        "kind": "clean-room",
+        "why": "Enforces SE(3) chirality, peptide continuity, chemical liabilities, and developability invariants in one container.",
+        "state": "working",
+        "path": "engine/joint_scaffold.py"
+      }
+    },
+    {
+      "id": "screw_manifold",
+      "stage": "scaffold_synthesis",
+      "execution_tier": "local_cpu",
+      "default_enabled": true,
+      "modifiable": true,
+      "role": "Synthesizes and steers unbroken covalent regular protein backbones on the 6-DOF Floquet-Chasles manifold via Feynman-Kac SMC.",
+      "upstream": "written here (Tectomor clean-room)",
+      "licence": {
+        "believed": "Arc Science Proprietary",
+        "verified": true,
+        "checked": "2026-12-01",
+        "text_read": true,
+        "name": "Arc Science Proprietary (Clean-room Python + NumPy/SciPy)",
+        "commercial_use": "proprietary",
+        "redistributable": "academic_capsule",
+        "weights_covered": "not applicable",
+        "source": "tectomor/LICENSE-PROPRIETARY.md"
+      },
+      "runs_on": "cpu",
+      "inputs": ["architecture or corpus blueprint", "repeats", "prior bounds"],
+      "outputs": ["backbone atoms", "screw params", "smc trajectory"],
+      "tectomor_plan": {
+        "kind": "clean-room",
+        "why": "Replaces disconnected rigid block placement with exact NeRF covalent chains and corpus-driven blueprint invention.",
+        "state": "working",
+        "path": "engine/screw_manifold.py"
+      }
+    },
+    {
+      "id": "symmetry_quotient",
+      "stage": "quotient_coupling",
+      "execution_tier": "local_cpu",
+      "default_enabled": true,
+      "modifiable": true,
+      "role": "Constructs BIOMT orbit-quotiented target stars, Monge surface curvature, Yukawa bias, and converged log-Sinkhorn OT.",
+      "upstream": "written here (Tectomor clean-room)",
+      "licence": {
+        "believed": "Arc Science Proprietary",
+        "verified": true,
+        "checked": "2026-12-01",
+        "text_read": true,
+        "name": "Arc Science Proprietary (Clean-room Python + NumPy/SciPy)",
+        "commercial_use": "proprietary",
+        "redistributable": "academic_capsule",
+        "weights_covered": "not applicable",
+        "source": "tectomor/LICENSE-PROPRIETARY.md"
+      },
+      "runs_on": "cpu",
+      "inputs": ["binder atoms", "target residues", "biomt operators"],
+      "outputs": ["quotient star", "sinkhorn coupling score", "l1 marginal error"],
+      "tectomor_plan": {
+        "kind": "clean-room",
+        "why": "Prevents E(3) reflection BIOMTs, eliminates full-assembly O(N^2) blowups, and enforces Sinkhorn L1 < 1e-6.",
+        "state": "working",
+        "path": "engine/symmetry_quotient.py"
+      }
+    },
+    {
+      "id": "scaffold_grammar",
+      "stage": "sequence_grammar",
+      "execution_tier": "local_cpu",
+      "default_enabled": true,
+      "modifiable": true,
+      "role": "Assigns 3D burial/SAP roles, enforces anti-Glycine-Trap constraints, repairs liabilities confluently, and exports ProteinMPNN JSONLs.",
+      "upstream": "written here (Tectomor clean-room)",
+      "licence": {
+        "believed": "Arc Science Proprietary",
+        "verified": true,
+        "checked": "2026-12-01",
+        "text_read": true,
+        "name": "Arc Science Proprietary (Clean-room Python + NumPy/SciPy)",
+        "commercial_use": "proprietary",
+        "redistributable": "academic_capsule",
+        "weights_covered": "not applicable",
+        "source": "tectomor/LICENSE-PROPRIETARY.md"
+      },
+      "runs_on": "cpu",
+      "inputs": ["backbone atoms", "unit length", "secondary structure"],
+      "outputs": ["roles", "aa logits", "mpnn jsonl masks", "sap metrics"],
+      "tectomor_plan": {
+        "kind": "clean-room",
+        "why": "Encodes structural role constraints and confluent liability repair prior to remote ProteinMPNN decoding.",
+        "state": "working",
+        "path": "engine/scaffold_grammar.py"
+      }
+    },
+    {
+      "id": "conformal_portfolio",
+      "stage": "calibration",
+      "execution_tier": "local_cpu",
+      "default_enabled": true,
+      "modifiable": true,
+      "role": "Computes 2-fold Platt calibration, cluster-disjoint Mondrian conformal bounds, and Schur DPP-VOI panel selection.",
+      "upstream": "written here (Tectomor clean-room)",
+      "licence": {
+        "believed": "Arc Science Proprietary",
+        "verified": true,
+        "checked": "2026-12-01",
+        "text_read": true,
+        "name": "Arc Science Proprietary (Clean-room Python + NumPy/SciPy)",
+        "commercial_use": "proprietary",
+        "redistributable": "academic_capsule",
+        "weights_covered": "not applicable",
+        "source": "tectomor/LICENSE-PROPRIETARY.md"
+      },
+      "runs_on": "cpu",
+      "inputs": ["refold metrics", "candidate features"],
+      "outputs": ["calibrated probabilities", "mondrian intervals", "selected portfolio"],
+      "tectomor_plan": {
+        "kind": "clean-room",
+        "why": "Provides finite-sample conformal guarantees and diversity-aware portfolio selection.",
+        "state": "working",
+        "path": "engine/conformal_portfolio.py"
+      }
+    },
+    {
+      "id": "multipoint_consolidation",
+      "stage": "multipoint_consolidation",
+      "execution_tier": "local_cpu",
+      "default_enabled": true,
+      "modifiable": true,
+      "role": "Integrates empirical cohorts, 4D Mahalanobis naturalness, Blom copula Stouffer-Liptak Z_SL, and exact 3D Pareto hypervolume.",
+      "upstream": "written here (Tectomor clean-room)",
+      "licence": {
+        "believed": "Arc Science Proprietary",
+        "verified": true,
+        "checked": "2026-12-01",
+        "text_read": true,
+        "name": "Arc Science Proprietary (Clean-room Python + NumPy/SciPy)",
+        "commercial_use": "proprietary",
+        "redistributable": "academic_capsule",
+        "weights_covered": "not applicable",
+        "source": "tectomor/LICENSE-PROPRIETARY.md"
+      },
+      "runs_on": "cpu",
+      "inputs": ["cohort metrics", "crystal profiles", "scaffold bundles"],
+      "outputs": ["multipoint_consolidation.json"],
+      "tectomor_plan": {
+        "kind": "clean-room",
+        "why": "Unifies structural, physical, and statistical evidence across benchmark suites.",
+        "state": "working",
+        "path": "engine/multipoint_consolidation.py"
+      }
+    },
+    {
+      "id": "ledger",
+      "stage": "provenance",
+      "execution_tier": "local_cpu",
+      "default_enabled": true,
+      "modifiable": true,
+      "role": "Appends and verifies SHA-256 hash-chained provenance records with POSIX relative paths.",
+      "upstream": "written here (Tectomor clean-room)",
+      "licence": {
+        "believed": "Arc Science Proprietary",
+        "verified": true,
+        "checked": "2026-12-01",
+        "text_read": true,
+        "name": "Arc Science Proprietary (Clean-room Python + NumPy/SciPy)",
+        "commercial_use": "proprietary",
+        "redistributable": "academic_capsule",
+        "weights_covered": "not applicable",
+        "source": "tectomor/LICENSE-PROPRIETARY.md"
+      },
+      "runs_on": "cpu",
+      "inputs": ["code paths", "input paths", "output paths", "params"],
+      "outputs": ["results/ledger.jsonl"],
+      "tectomor_plan": {
+        "kind": "clean-room",
+        "why": "Deterministic replay and cryptographic provenance across CPU and IBM GPU stages.",
+        "state": "working",
+        "path": "engine/ledger.py"
+      }
+    },
+    {
+      "id": "proteinmpnn",
+      "stage": "sequence_design",
+      "execution_tier": "ibm_gpu",
+      "default_enabled": true,
+      "modifiable": true,
+      "role": "Designs inverse-folded sequences on fixed scaffold backbones in a single GPU session using Tectomor omit_AA and fixed_positions masks.",
+      "upstream": "ProteinMPNN",
+      "licence": {
+        "believed": "MIT",
+        "verified": true,
+        "checked": "2026-12-01",
+        "text_read": true,
+        "name": "MIT",
+        "commercial_use": "yes",
+        "redistributable": "yes",
+        "weights_covered": "yes",
+        "source": "https://github.com/dauparas/ProteinMPNN",
+        "note": "MIT LICENSE verified directly from upstream repository; covers code and vanilla_model_weights."
+      },
+      "runs_on": "gpu",
+      "inputs": ["parsed_chains jsonl", "fixed_positions jsonl", "omit_AA jsonl", "temperature"],
+      "outputs": ["designed fasta", "mean NLL score"],
+      "used_in_w06": true,
+      "tectomor_plan": {
+        "kind": "wrap",
+        "why": "Executed on IBM Cloud GPU on remote GPU compute with Tectomor role/liability masks.",
+        "state": "planned_m3",
+        "path": "remote/run_mpnn_worker.py"
+      }
+    },
+    {
+      "id": "solublempnn",
+      "stage": "sequence_design",
+      "execution_tier": "ibm_gpu",
+      "default_enabled": true,
+      "modifiable": true,
+      "role": "Designs solubility-enhanced sequences on de novo regular scaffolds using SolubleMPNN weights.",
+      "upstream": "ProteinMPNN (soluble_model_weights)",
+      "licence": {
+        "believed": "MIT",
+        "verified": true,
+        "checked": "2026-12-01",
+        "text_read": true,
+        "name": "MIT",
+        "commercial_use": "yes",
+        "redistributable": "yes",
+        "weights_covered": "yes",
+        "source": "https://github.com/dauparas/ProteinMPNN",
+        "note": "Hosted in dauparas/ProteinMPNN under MIT License covering soluble_model_weights."
+      },
+      "runs_on": "gpu",
+      "inputs": ["parsed_chains jsonl", "omit_AA jsonl", "temperature"],
+      "outputs": ["designed fasta", "mean NLL score"],
+      "used_in_w06": false,
+      "tectomor_plan": {
+        "kind": "wrap",
+        "why": "Provides solubility-biased inverse folding alongside vanilla ProteinMPNN on IBM GPUs.",
+        "state": "planned_m3",
+        "path": "remote/run_mpnn_worker.py"
+      }
+    },
+    {
+      "id": "ligandmpnn",
+      "stage": "sequence_design",
+      "execution_tier": "ibm_gpu",
+      "default_enabled": true,
+      "modifiable": true,
+      "role": "Side-chain-aware inverse folding for complex interfaces and metal/ligand-proximal pockets.",
+      "upstream": "LigandMPNN",
+      "licence": {
+        "believed": "MIT",
+        "verified": true,
+        "checked": "2026-12-01",
+        "text_read": true,
+        "name": "MIT",
+        "commercial_use": "yes",
+        "redistributable": "yes",
+        "weights_covered": "yes",
+        "source": "https://github.com/dauparas/LigandMPNN",
+        "note": "MIT LICENSE verified directly from upstream repository; covers code and model parameters."
+      },
+      "runs_on": "gpu",
+      "inputs": ["complex pdb", "fixed_positions", "omit_AA"],
+      "outputs": ["designed fasta", "packed side-chain pdbs"],
+      "used_in_w06": false,
+      "tectomor_plan": {
+        "kind": "wrap",
+        "why": "Supports context-aware sequence design when target co-factors or packed interfaces are present.",
+        "state": "planned_m3",
+        "path": "remote/run_mpnn_worker.py"
+      }
+    },
+    {
+      "id": "esmfold",
+      "stage": "folding",
+      "execution_tier": "ibm_gpu",
+      "default_enabled": true,
+      "modifiable": true,
+      "role": "Predicts single-chain monomer structures and per-residue pLDDT for general regular scaffolds (DARPin, Ankyrin, Affibody, Solenoid, 3HB).",
+      "upstream": "ESMFold (facebookresearch/esm)",
+      "licence": {
+        "believed": "MIT",
+        "verified": true,
+        "checked": "2026-12-01",
+        "text_read": true,
+        "name": "MIT",
+        "commercial_use": "yes",
+        "redistributable": "yes",
+        "weights_covered": "yes",
+        "source": "https://github.com/facebookresearch/esm",
+        "note": "MIT LICENSE verified directly from upstream repository; covers code and released ESMFold weights."
+      },
+      "runs_on": "gpu",
+      "inputs": ["designed fasta"],
+      "outputs": ["refolded pdb", "plddt", "ptm"],
+      "used_in_w06": false,
+      "tectomor_plan": {
+        "kind": "wrap",
+        "why": "Primary monomer refolding oracle for non-immunoglobulin regular scaffolds on IBM GPUs.",
+        "state": "planned_m3",
+        "path": "remote/run_fold_worker.py"
+      }
+    },
+    {
+      "id": "nanobodybuilder2",
+      "stage": "folding",
+      "execution_tier": "ibm_gpu",
+      "default_enabled": true,
+      "modifiable": true,
+      "role": "Predicts VHH monomer coordinates and residue uncertainty without mammalian ANARCI germline traps.",
+      "upstream": "ImmuneBuilder (NanoBodyBuilder2)",
+      "licence": {
+        "believed": "BSD-3-Clause",
+        "verified": true,
+        "checked": "2026-12-01",
+        "text_read": true,
+        "name": "BSD-3-Clause",
+        "commercial_use": "yes",
+        "redistributable": "yes",
+        "weights_covered": "yes",
+        "source": "https://github.com/oxpig/ImmuneBuilder",
+        "note": "BSD-3-Clause license verified in reference_md_protocol registry covering code and weights."
+      },
+      "runs_on": "gpu",
+      "inputs": ["vhh fasta"],
+      "outputs": ["folded pdb", "backbone error estimate"],
+      "used_in_w06": false,
+      "tectomor_plan": {
+        "kind": "wrap",
+        "why": "Replaces PolyForm Noncommercial tFold-Ab for VHH monomer refolding.",
+        "state": "planned_m3",
+        "path": "remote/run_fold_worker.py"
+      }
+    },
+    {
+      "id": "chai1",
+      "stage": "complex_cofolding",
+      "execution_tier": "ibm_gpu",
+      "default_enabled": true,
+      "modifiable": true,
+      "role": "Predicts binder-target complex structures in MSA-free PLM mode on orbit-quotiented target crops.",
+      "upstream": "Chai-1 (chaidiscovery/chai-lab)",
+      "licence": {
+        "believed": "Apache-2.0",
+        "verified": true,
+        "checked": "2026-12-01",
+        "text_read": true,
+        "name": "Apache-2.0",
+        "commercial_use": "yes",
+        "redistributable": "yes",
+        "weights_covered": "yes",
+        "source": "https://github.com/chaidiscovery/chai-lab",
+        "note": "Apache-2.0 covers both inference code and model weights."
+      },
+      "runs_on": "gpu",
+      "inputs": ["binder fasta", "quotient-star target sequence/pdb"],
+      "outputs": ["complex cif/pdb", "ptm", "iptm"],
+      "used_in_w06": false,
+      "tectomor_plan": {
+        "kind": "wrap",
+        "why": "Replaces PolyForm Noncommercial tFold-Ag with SE(3) frame checks and quotient-star target cropping.",
+        "state": "planned_m3",
+        "path": "remote/run_fold_worker.py"
+      }
+    },
+    {
+      "id": "boltz2",
+      "stage": "complex_cofolding",
+      "execution_tier": "ibm_gpu",
+      "default_enabled": true,
+      "modifiable": true,
+      "role": "Biomolecular complex co-folding and affinity/confidence prediction under MIT code and weights.",
+      "upstream": "Boltz-2 (jwohlwend/boltz)",
+      "licence": {
+        "believed": "MIT",
+        "verified": true,
+        "checked": "2026-12-01",
+        "text_read": true,
+        "name": "MIT",
+        "commercial_use": "yes",
+        "redistributable": "yes",
+        "weights_covered": "yes",
+        "source": "https://github.com/jwohlwend/boltz",
+        "note": "MIT LICENSE verified directly from upstream repository; covers code and model weights."
+      },
+      "runs_on": "gpu",
+      "inputs": ["binder fasta", "target quotient star"],
+      "outputs": ["complex cif/pdb", "iptm", "confidence"],
+      "used_in_w06": false,
+      "tectomor_plan": {
+        "kind": "wrap",
+        "why": "Independent MIT co-folding oracle cross-validating Chai-1 interface predictions.",
+        "state": "planned_m3",
+        "path": "remote/run_fold_worker.py"
+      }
+    },
+    {
+      "id": "boltzgen",
+      "stage": "complex_cofolding",
+      "execution_tier": "ibm_gpu",
+      "default_enabled": true,
+      "modifiable": true,
+      "role": "Target-conditioned generative all-atom binder co-design and SOTA comparison baseline.",
+      "upstream": "BoltzGen (HannesStark/boltzgen)",
+      "licence": {
+        "believed": "MIT",
+        "verified": true,
+        "checked": "2026-12-01",
+        "text_read": true,
+        "name": "MIT",
+        "commercial_use": "yes",
+        "redistributable": "yes",
+        "weights_covered": "yes",
+        "source": "https://github.com/HannesStark/boltzgen",
+        "note": "MIT LICENSE verified directly from upstream repository; covers code and released weights."
+      },
+      "runs_on": "gpu",
+      "inputs": ["target pdb", "hotspot specification"],
+      "outputs": ["generated complex pdbs", "scores"],
+      "used_in_w06": false,
+      "tectomor_plan": {
+        "kind": "wrap",
+        "why": "Provides MIT SOTA generative binder baseline alongside corpus-derived Floquet scaffolds.",
+        "state": "planned_m3",
+        "path": "remote/run_fold_worker.py"
+      }
+    },
+    {
+      "id": "usalign",
+      "stage": "self_consistency",
+      "execution_tier": "ibm_cpu",
+      "default_enabled": true,
+      "modifiable": true,
+      "role": "Computes TM-score and structural RMSD across all refolded models without confidence-gated censoring.",
+      "upstream": "USalign (pylelab/USalign)",
+      "licence": {
+        "believed": "permissive notice",
+        "verified": true,
+        "checked": "2026-12-01",
+        "text_read": true,
+        "name": "permissive notice (HPND-like)",
+        "commercial_use": "yes",
+        "redistributable": "yes",
+        "weights_covered": "not applicable",
+        "source": "https://github.com/pylelab/USalign",
+        "note": "Source header permits use, copying, modification, and distribution for any purpose with notices retained."
+      },
+      "runs_on": "cpu",
+      "inputs": ["refolded pdb", "designed backbone pdb"],
+      "outputs": ["tm_score", "sc_rmsd"],
+      "used_in_w06": true,
+      "tectomor_plan": {
+        "kind": "wrap",
+        "why": "Evaluates whole-chain TM-score and self-consistency RMSD on all refolds.",
+        "state": "planned_m3",
+        "path": "remote/run_fold_worker.py"
+      }
+    },
+    {
+      "id": "openmm_relax",
+      "stage": "openmm_relaxation",
+      "execution_tier": "ibm_cpu",
+      "default_enabled": true,
+      "modifiable": true,
+      "role": "Performs Amber14 restrained energy minimization to relieve steric clashes while preserving interface pose.",
+      "upstream": "OpenMM 8.2",
+      "licence": {
+        "believed": "MIT and PSF-2.0",
+        "verified": true,
+        "checked": "2026-12-01",
+        "text_read": true,
+        "name": "MIT and PSF-2.0 / BSD-like",
+        "commercial_use": "yes",
+        "redistributable": "yes",
+        "weights_covered": "not applicable",
+        "source": "https://github.com/openmm/openmm",
+        "note": "MIT/PSF-2.0 verified in reference_md_protocol registry."
+      },
+      "runs_on": "cpu",
+      "inputs": ["fixed complex pdb", "harmonic restraint"],
+      "outputs": ["relaxed pdb", "clash audit"],
+      "used_in_w06": false,
+      "tectomor_plan": {
+        "kind": "wrap",
+        "why": "Replaces non-commercial Rosetta relax.",
+        "state": "planned_m3",
+        "path": "remote/run_relax_md_worker.py"
+      }
+    },
+    {
+      "id": "pdbfixer",
+      "stage": "openmm_relaxation",
+      "execution_tier": "ibm_cpu",
+      "default_enabled": true,
+      "modifiable": true,
+      "role": "Adds missing heavy atoms, terminal caps, and hydrogens cleanly prior to OpenMM minimization and GROMACS setup.",
+      "upstream": "pdbfixer 1.11",
+      "licence": {
+        "believed": "MIT",
+        "verified": true,
+        "checked": "2026-12-01",
+        "text_read": true,
+        "name": "MIT",
+        "commercial_use": "yes",
+        "redistributable": "yes",
+        "weights_covered": "not applicable",
+        "source": "https://github.com/openmm/pdbfixer",
+        "note": "MIT license verified in reference_md_protocol registry."
+      },
+      "runs_on": "cpu",
+      "inputs": ["complex pdb"],
+      "outputs": ["fixed pdb"],
+      "used_in_w06": false,
+      "tectomor_plan": {
+        "kind": "wrap",
+        "why": "Prepares co-folded structures cleanly for Amber14 minimization.",
+        "state": "planned_m3",
+        "path": "remote/run_relax_md_worker.py"
+      }
+    },
+    {
+      "id": "gromacs",
+      "stage": "md_simulation",
+      "execution_tier": "ibm_gpu",
+      "default_enabled": true,
+      "modifiable": true,
+      "role": "Executes explicit-solvent multi-temperature (300/310/330 K) MD stability replicates and produces RMSF/RMSD .xvg profiles.",
+      "upstream": "GROMACS 2026.0",
+      "licence": {
+        "believed": "LGPL-2.1",
+        "verified": true,
+        "checked": "2026-12-01",
+        "text_read": true,
+        "name": "LGPL-2.1",
+        "commercial_use": "yes",
+        "redistributable": "yes",
+        "weights_covered": "not applicable",
+        "source": "https://github.com/gromacs/gromacs",
+        "note": "LGPL-2.1 permits commercial pipeline invocation as an external binary."
+      },
+      "runs_on": "gpu",
+      "inputs": ["relaxed complex pdb", "temperatures"],
+      "outputs": ["xtc trajectories", "rmsf xvg", "stability summary"],
+      "used_in_w06": true,
+      "tectomor_plan": {
+        "kind": "wrap",
+        "why": "Resolves .ndx chain groups dynamically and replaces single-trajectory MM/PBSA ranking.",
+        "state": "planned_m3",
+        "path": "remote/run_relax_md_worker.py"
+      }
+    },
+    {
+      "id": "tfold_ab",
+      "stage": "folding",
+      "execution_tier": "disabled_w06",
+      "default_enabled": false,
+      "modifiable": false,
+      "replaced_by": "nanobodybuilder2",
+      "role": "Historical w06 nanobody folder blocked for commercial/modifiable workflows.",
+      "upstream": "tFold-Ab",
+      "licence": {
+        "believed": "noncommercial",
+        "verified": true,
+        "checked": "2026-11-14",
+        "text_read": true,
+        "name": "PolyForm Noncommercial 1.0.0",
+        "commercial_use": "no",
+        "redistributable": "no",
+        "weights_covered": "no",
+        "source": "https://github.com/TencentAI4S/tfold",
+        "note": "Disabled: PolyForm Noncommercial 1.0.0 forbids commercial use."
+      },
+      "runs_on": "gpu",
+      "inputs": ["fasta"],
+      "outputs": ["model pdb"],
+      "used_in_w06": true,
+      "tectomor_plan": {
+        "kind": "replace",
+        "why": "Replaced by BSD-3-Clause NanoBodyBuilder2 and MIT ESMFold.",
+        "state": "replaced"
+      }
+    },
+    {
+      "id": "tfold_ag",
+      "stage": "complex_cofolding",
+      "execution_tier": "disabled_w06",
+      "default_enabled": false,
+      "modifiable": false,
+      "replaced_by": "chai1",
+      "role": "Historical w06 complex predictor blocked for commercial/modifiable workflows.",
+      "upstream": "tFold-Ag",
+      "licence": {
+        "believed": "noncommercial",
+        "verified": true,
+        "checked": "2026-11-14",
+        "text_read": true,
+        "name": "PolyForm Noncommercial 1.0.0",
+        "commercial_use": "no",
+        "redistributable": "no",
+        "weights_covered": "no",
+        "source": "https://github.com/TencentAI4S/tfold",
+        "note": "Disabled: PolyForm Noncommercial 1.0.0 forbids commercial use."
+      },
+      "runs_on": "gpu",
+      "inputs": ["binder fasta", "antigen fasta"],
+      "outputs": ["complex pdb"],
+      "used_in_w06": true,
+      "tectomor_plan": {
+        "kind": "replace",
+        "why": "Replaced by Apache-2.0 Chai-1 and MIT Boltz-2.",
+        "state": "replaced"
+      }
+    },
+    {
+      "id": "rosetta",
+      "stage": "openmm_relaxation",
+      "execution_tier": "disabled_w06",
+      "default_enabled": false,
+      "modifiable": false,
+      "replaced_by": "openmm_relax",
+      "role": "Historical w06 docking/relax engine blocked for commercial use.",
+      "upstream": "Rosetta",
+      "licence": {
+        "believed": "noncommercial",
+        "verified": true,
+        "checked": "2026-11-14",
+        "text_read": true,
+        "name": "Rosetta non-commercial licence",
+        "commercial_use": "no",
+        "redistributable": "no",
+        "weights_covered": "not applicable",
+        "source": "https://docs.rosettacommons.org/docs/latest/LICENSE",
+        "note": "Disabled: non-commercial license forbids paid services and redistribution of modifications."
+      },
+      "runs_on": "cpu",
+      "inputs": ["complex pdb"],
+      "outputs": ["relaxed pdb"],
+      "used_in_w06": true,
+      "tectomor_plan": {
+        "kind": "replace",
+        "why": "Replaced by MIT/PSF-2.0 OpenMM + pdbfixer.",
+        "state": "replaced"
+      }
+    },
+    {
+      "id": "abnativ_nanomelt",
+      "stage": "developability",
+      "execution_tier": "disabled_w06",
+      "default_enabled": false,
+      "modifiable": false,
+      "replaced_by": "scaffold_grammar",
+      "role": "Historical w06 non-commercial developability tools (AbNatiV, NanoMelt).",
+      "upstream": "AbNatiV / NanoMelt",
+      "licence": {
+        "believed": "noncommercial",
+        "verified": true,
+        "checked": "2026-11-14",
+        "text_read": true,
+        "name": "CC BY-NC-SA 4.0",
+        "commercial_use": "no",
+        "redistributable": "no",
+        "weights_covered": "no",
+        "source": "https://pypi.org/project/abnativ/",
+        "note": "Disabled: CC BY-NC-SA 4.0 forbids commercial pipelines."
+      },
+      "runs_on": "cpu",
+      "inputs": ["sequence"],
+      "outputs": ["nativeness", "tm_pred"],
+      "used_in_w06": true,
+      "tectomor_plan": {
+        "kind": "replace",
+        "why": "Replaced by clean-room scaffold_grammar liability, SAP, and role grammar checks.",
+        "state": "replaced"
+      }
+    },
+    {
+      "id": "gmx_mmpbsa",
+      "stage": "md_simulation",
+      "execution_tier": "disabled_w06",
+      "default_enabled": false,
+      "modifiable": false,
+      "replaced_by": "gromacs",
+      "role": "Historical w06 single-trajectory enthalpy-only MM/PBSA rescoring (disabled).",
+      "upstream": "gmx_MMPBSA",
+      "licence": {
+        "believed": "GPL-3.0",
+        "verified": true,
+        "checked": "2026-11-14",
+        "text_read": false,
+        "name": "GPL-3.0",
+        "commercial_use": "yes",
+        "redistributable": "yes",
+        "weights_covered": "not applicable",
+        "source": "https://github.com/Valdes-Tresanco-MS/gmx_MMPBSA",
+        "note": "Disabled as ranking gate: omitted conformational entropy and inverted rankings between GB and PB."
+      },
+      "runs_on": "cpu",
+      "inputs": ["trajectory", "topology"],
+      "outputs": ["enthalpy score"],
+      "used_in_w06": true,
+      "tectomor_plan": {
+        "kind": "replace",
+        "why": "Replaced by multi-replicate explicit-solvent GROMACS MD RMSF stability.",
+        "state": "replaced"
+      }
+    }
+  ]
+}

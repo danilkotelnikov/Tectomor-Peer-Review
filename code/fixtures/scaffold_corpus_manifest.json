@@ -1,0 +1,235 @@
+{
+  "schema": 1,
+  "project": "Tectomor",
+  "description": "Truthful metadata manifest inventorying locally staged experimental structures, local generated Floquet templates, and verified candidate RCSB IDs for currently absent regular fold families.",
+  "staged_fixture_bundle": "tectomor/fixtures/pdb_crystal_benchmarks.json.gz",
+  "staged_experimental_folds": [
+    {
+      "entry_id": "1MEL",
+      "family": "vhh",
+      "status": "experimental_staged",
+      "chains": ["A", "L"],
+      "description": "Camel VHH cAb-Lys3 in complex with hen egg-white lysozyme"
+    },
+    {
+      "entry_id": "4KRL",
+      "family": "vhh",
+      "status": "experimental_staged",
+      "chains": ["B", "A"],
+      "description": "Nanobody 7D12 in complex with EGFR Domain III"
+    },
+    {
+      "entry_id": "5F1O",
+      "family": "vhh",
+      "status": "experimental_staged",
+      "chains": ["B", "A"],
+      "description": "Nanobody MU551 in complex with human CD38"
+    },
+    {
+      "entry_id": "5JDS",
+      "family": "vhh",
+      "status": "experimental_staged",
+      "chains": ["B", "A"],
+      "description": "Nanobody KN035 in complex with human PD-L1"
+    },
+    {
+      "entry_id": "7A6O",
+      "family": "vhh",
+      "status": "experimental_staged",
+      "chains": ["B", "A"],
+      "description": "Caplacizumab VHH in complex with vWF A1"
+    },
+    {
+      "entry_id": "8E8Z_VHH",
+      "family": "vhh",
+      "status": "experimental_staged",
+      "chains": ["T", "H"],
+      "note": "Chain T is experimental poliovirus VP1 target (8E8Z); chain H is Rosetta-docked VHH model nb_0389_304_6",
+      "description": "Poliovirus 8e8z_C target with VHH complex"
+    },
+    {
+      "entry_id": "4M59",
+      "family": "alpha_solenoid",
+      "status": "experimental_staged",
+      "chains": ["A"],
+      "description": "PPR10 alpha-solenoid pentatricopeptide repeat protein"
+    },
+    {
+      "entry_id": "6QJ4",
+      "family": "alpha_solenoid",
+      "status": "experimental_staged",
+      "chains": ["A"],
+      "description": "Condensin Ycs4 HEAT-repeat alpha-solenoid"
+    },
+    {
+      "entry_id": "NCAPG",
+      "family": "alpha_solenoid",
+      "status": "experimental_staged",
+      "chains": ["A"],
+      "description": "Condensin NCAPG HEAT-repeat alpha-solenoid"
+    },
+    {
+      "entry_id": "1QUM",
+      "family": "toroid",
+      "status": "experimental_staged",
+      "chains": ["A"],
+      "description": "Endonuclease IV TIM-barrel toroid"
+    },
+    {
+      "entry_id": "1AXC",
+      "family": "toroid",
+      "status": "experimental_staged",
+      "chains": ["A", "C", "E"],
+      "point_group": "C3",
+      "description": "Human PCNA homotrimeric toroidal sliding clamp"
+    },
+    {
+      "entry_id": "3CMW",
+      "family": "helical_filament",
+      "status": "experimental_staged",
+      "chains": ["A"],
+      "description": "RecA 6_1 helical nucleoprotein filament"
+    },
+    {
+      "entry_id": "1VFB",
+      "family": "fab_complex",
+      "status": "experimental_staged",
+      "chains": ["A", "B", "C"],
+      "description": "Mouse Fv D1.3 : hen lysozyme"
+    },
+    {
+      "entry_id": "4CMH",
+      "family": "fab_complex",
+      "status": "experimental_staged",
+      "chains": ["A", "B", "C"],
+      "description": "Isatuximab Fab SAR650984 : human CD38"
+    },
+    {
+      "entry_id": "7Z0X",
+      "family": "fab_complex",
+      "status": "experimental_staged",
+      "chains": ["H", "L", "R"],
+      "description": "Fab THSC20.HVTR26 : SARS-CoV-2 RBD"
+    },
+    {
+      "entry_id": "1EYG",
+      "family": "point_group_D2",
+      "status": "experimental_staged",
+      "chains": ["A", "B", "C", "D"],
+      "point_group": "D2",
+      "description": "E. coli SSB homotetramer"
+    },
+    {
+      "entry_id": "1LAN",
+      "family": "point_group_D3",
+      "status": "experimental_staged",
+      "chains": ["A"],
+      "point_group": "D3",
+      "description": "Leucine aminopeptidase homohexamer"
+    },
+    {
+      "entry_id": "5E0I",
+      "family": "point_group_T4_sub",
+      "status": "experimental_staged",
+      "chains": ["A", "B", "C", "D", "E", "F"],
+      "point_group": "T4_sub",
+      "description": "HBV capsid hexamer subassembly"
+    },
+    {
+      "entry_id": "7B3Y",
+      "family": "point_group_I60",
+      "status": "experimental_staged",
+      "chains": ["B"],
+      "point_group": "I60",
+      "description": "Icosahedral 60-mer vaccine cage"
+    },
+    {
+      "entry_id": "3R0R",
+      "family": "point_group_I60",
+      "status": "experimental_staged",
+      "chains": ["A"],
+      "point_group": "I60",
+      "description": "Porcine circovirus 2 60-mer capsid"
+    }
+  ],
+  "local_generated_templates": [
+    {
+      "template_id": "TM-AlphaSol-L28",
+      "family": "alpha_solenoid",
+      "status": "blueprint_only",
+      "path": "tectomor/results/invented_scaffolds/TM-AlphaSol-L28.pdb"
+    },
+    {
+      "template_id": "TM-BetaPrism-Cap24",
+      "family": "beta_solenoid",
+      "status": "blueprint_only",
+      "path": "tectomor/results/invented_scaffolds/TM-BetaPrism-Cap24.pdb"
+    },
+    {
+      "template_id": "TM-HeliTriad-39",
+      "family": "alpha_solenoid",
+      "status": "blueprint_only",
+      "path": "tectomor/results/invented_scaffolds/TM-HeliTriad-39.pdb"
+    },
+    {
+      "template_id": "TM-Toroid-C6",
+      "family": "toroid",
+      "status": "blueprint_only",
+      "path": "tectomor/results/invented_scaffolds/TM-Toroid-C6.pdb"
+    },
+    {
+      "template_id": "DARPin-Ankyrin-33",
+      "family": "darpin",
+      "status": "blueprint_only",
+      "path": "tectomor/results/invented_scaffolds/DARPin-Ankyrin-33.pdb"
+    },
+    {
+      "template_id": "Affibody-3HB-58",
+      "family": "affibody",
+      "status": "blueprint_only",
+      "path": "tectomor/results/invented_scaffolds/Affibody-3HB-58.pdb"
+    }
+  ],
+  "recommended_rcsb_for_absent_folds": [
+    {
+      "family": "darpin",
+      "rcsb_id": "2QYJ",
+      "status": "recommended_rcsb",
+      "downloaded": false,
+      "requires_user_approval": true,
+      "description": "Designed consensus ankyrin repeat protein (DARPin) crystal structure"
+    },
+    {
+      "family": "ankyrin",
+      "rcsb_id": "1N11",
+      "status": "recommended_rcsb",
+      "downloaded": false,
+      "requires_user_approval": true,
+      "description": "Human ankyrin-R membrane-binding domain repeat stack"
+    },
+    {
+      "family": "affibody",
+      "rcsb_id": "1LP1",
+      "status": "recommended_rcsb",
+      "downloaded": false,
+      "requires_user_approval": true,
+      "description": "Staphylococcal Protein Z / Affibody three-helix bundle complex"
+    },
+    {
+      "family": "beta_solenoid",
+      "rcsb_id": "1EZG",
+      "status": "recommended_rcsb",
+      "downloaded": false,
+      "requires_user_approval": true,
+      "description": "Tenebrio molitor beta-helical antifreeze solenoid crystal structure"
+    },
+    {
+      "family": "minibinder_3hb",
+      "rcsb_id": "7JZM",
+      "status": "recommended_rcsb",
+      "downloaded": false,
+      "requires_user_approval": true,
+      "description": "De novo three-helix minibinder LCB3 in complex with SARS-CoV-2 RBD"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "pipeline": "Tectomor",
+  "schema": 1,
+  "stage_order": [
+    "corpus_extraction",
+    "scaffold_synthesis",
+    "quotient_coupling",
+    "sequence_grammar",
+    "sequence_design",
+    "developability",
+    "folding",
+    "self_consistency",
+    "calibration",
+    "complex_cofolding",
+    "static_interface",
+    "openmm_relaxation",
+    "md_simulation",
+    "multipoint_consolidation",
+    "panel_selection",
+    "provenance"
+  ],
+  "se3_guards": {
+    "reject_improper_reflections": true,
+    "local_star_radius_a": 14.0,
+    "cleft_shell_retain_100pct_a": 8.0,
+    "max_rotation_orthogonality_err": 0.0001,
+    "min_determinant": 0.9999,
+    "min_ca_chirality_vol": 0.5,
+    "chain_break_cutoff_a": 1.65,
+    "ideal_cn_bond_a": 1.329,
+    "max_cn_bond_err_a": 0.05,
+    "backbone_clash_cutoff_a": 2.35,
+    "max_backbone_clashes": 0
+  },
+  "sinkhorn": {
+    "slack_mode": "single_slack",
+    "epsilon": 0.25,
+    "slack_penalty": 1.5,
+    "max_iter": 1000,
+    "min_allowed_max_iter": 300,
+    "tol": 1e-06,
+    "raise_on_nonconvergence": true,
+    "debye_lambda_a": 8.0,
+    "dielectric": 20.0,
+    "yukawa_weight": 0.15
+  },
+  "liability_and_sap": {
+    "paratope_alphabet": "RWTYHNQDEKSA",
+    "core_alphabet": "AVLIMFYW",
+    "cap_alphabet": "ADEHKNPQRST",
+    "turn_alphabet": "GNPSTDAK",
+    "max_paratope_glycine_rate": 0.0,
+    "max_extra_cys": 0,
+    "max_nglyc_motifs": 0,
+    "max_deamidation_motifs": 0,
+    "max_isomerization_motifs": 0,
+    "min_fr2_vhh_hallmarks": 2,
+    "sap_radius_a": 10.0,
+    "require_polar_caps": true,
+    "max_terminal_sap_open_solenoid": 0.0,
+    "confluent_repair_max_iter": 8
+  },
+  "corpus": {
+    "families": [
+      "vhh",
+      "darpin",
+      "ankyrin",
+      "affibody",
+      "alpha_solenoid",
+      "beta_solenoid",
+      "toroid",
+      "minibinder_3hb",
+      "custom_regular"
+    ],
+    "min_residues": 8,
+    "zero_variance_std_min": 0.0001,
+    "min_biomt_det": 0.998,
+    "dihedral_window_bounds": {
+      "theta_pad_deg": 8.0,
+      "tau_pad_a": 1.5
+    }
+  },
+  "thresholds": {
+    "min_hotspot_sasa_a2": 20.0,
+    "top_k_per_scaffold": 3,
+    "sort_order": "ascending_nll",
+    "min_tm": 0.7,
+    "max_cdr3_rmsd_a": 2.0,
+    "conformal_alpha": 0.1,
+    "min_stratum_cal_n": 20,
+    "platt_folds": 2,
+    "min_iptm_advisory": 0.6,
+    "interface_clash_cutoff_a": 2.2,
+    "max_clashes_post_relax": 0,
+    "min_bsa_a2": 600.0,
+    "min_polar_hbonds": 4,
+    "openmm_restraint_kcal_mol_a2": 10.0,
+    "md_temperatures_k": [
+      300,
+      310,
+      330
+    ],
+    "md_replicates": 3,
+    "mmpbsa_ranking": false,
+    "panel_total_slots": 6
+  },
+  "ibm_cloud": {
+    "transport": "remote_gpu_worker",
+    "region": "eu-de",
+    "profiles": [
+      "gx3-16x80x1l4",
+      "gx3-24x120x1l40s"
+    ],
+    "ephemeral_auto_teardown": true
+  }
+}
