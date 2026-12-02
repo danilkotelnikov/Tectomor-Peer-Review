@@ -600,6 +600,8 @@ def build_sota_comparison_table(
         cpx_rows = live_ibm_bundle["complex_rows"]
         best_boltz = max((c for c in cpx_rows if c["oracle"] == "boltz2"), key=lambda c: c["iptm"])
         best_chai = max((c for c in cpx_rows if c["oracle"] == "chai1"), key=lambda c: c["iptm"])
+        rmsf_vals = [float(t["ca_rmsf_pbc_unwrapped_a"]) for t in live_ibm_bundle["md_summary"]["trajectories"]]
+        rmsf_range_str = f"{min(rmsf_vals):.2f}-{max(rmsf_vals):.2f} A" if rmsf_vals else "n/a"
         live_rows.append(
             {
                 "method": "Tectomor (Live IBM Multi-Oracle)",
@@ -610,7 +612,7 @@ def build_sota_comparison_table(
                     f"100% (48/48) 0% paratope Gly vs {mpnn_unc['mean_paratope_gly_rate']*100:.2f}% unconstrained; "
                     f"100% (72/72) L-chiral; Boltz-2 max ipTM={best_boltz['iptm']:.4f} ({best_boltz['scaffold']}); "
                     f"Chai-1 max ipTM={best_chai['iptm']:.4f} ({best_chai['scaffold']}); "
-                    f"OpenMM 17/18 negative energy (1 steric outlier flagged); 0.1 ns PBC-unwrapped MD RMSF 0.72-1.06 A"
+                    f"OpenMM 17/18 negative energy (1 steric outlier flagged); 0.1 ns PBC-unwrapped MD RMSF {rmsf_range_str}"
                 ),
                 "known_boundary": "Computational-only; MSA-free co-folding and 0.1 ns exploratory MD; no wet-lab assay.",
             }
