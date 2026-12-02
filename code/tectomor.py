@@ -353,7 +353,7 @@ def export_academic_capsule(out_zip: Path) -> dict[str, Any]:
         p = TECTOMOR_ROOT / sub
         if p.exists():
             include_files.append(p)
-    for folder in ("engine", "fixtures", "results", "studies"):
+    for folder in ("config", "engine", "fixtures", "remote", "results", "studies"):
         fdir = TECTOMOR_ROOT / folder
         if fdir.exists():
             for fp in sorted(fdir.rglob("*")):
