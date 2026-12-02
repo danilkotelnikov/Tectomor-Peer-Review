@@ -524,7 +524,7 @@ def _unwrap_gro_to_pdb_bytes(gro_path: Path, proc_pdb_path: Path, binder_chain: 
     for idx, meta in enumerate(proc_atoms):
         x, y, z = coords[idx]
         pdb_lines.append(
-            f"ATOM  {meta['serial']:5d} {meta['name']}{meta['resname']} {meta['chain']}"
+            f"ATOM  {meta['serial']:5d} {meta['name']} {meta['resname']} {meta['chain']}"
             f"{meta['resseq']}{meta['icode']}   {x:8.3f}{y:8.3f}{z:8.3f}{meta['occ']}{meta['bfac']}          {meta['elem']}"
         )
     pdb_lines.append("END")
