@@ -158,6 +158,8 @@ def mondrian_conformal_calibrate_and_eval(
     from the same backbone never leak across calibration and test sets, and applies
     Bonferroni alpha/2 across joint (TM lower bound, Paratope RMSD upper bound) intervals.
     """
+    if not (0.0 < float(alpha) < 1.0):
+        raise ValueError(f"alpha must be strictly in (0, 1), got {alpha}")
     rng = np.random.default_rng(seed)
     groups = sorted({str(r["cluster_id"]) for r in records})
     perm_groups = list(rng.permutation(groups))
@@ -265,6 +267,8 @@ def simulate_cross_scaffold_bandit_campaign(
       4: TM-AlphaSol-L28 (invented strong binder: mu_true=0.75, null=0.24)
       5: TM-Toroid-C6 (geometry mismatch on asymmetric epitope: mu_true=0.31, inflated raw null=0.47!)
     """
+    if not (0.0 < float(alpha_family) < 1.0):
+        raise ValueError(f"alpha_family must be strictly in (0, 1), got {alpha_family}")
     rng = np.random.default_rng(seed)
 
     arms = [
@@ -486,6 +490,9 @@ def select_dpp_voi_portfolio(
     L = (voi_net[:, None] * S * voi_net[None, :]) + 1e-8 * np.eye(n)
 
     # Greedy Schur-complement log-det maximization
+    k_slots = int(k_slots)
+    if k_slots <= 0 or n == 0:
+        return []
     k = min(k_slots, n)
     di2s = np.diag(L).copy()
     cis = np.zeros((k, n), dtype=float)
@@ -830,23 +837,30 @@ def unwrap_md_trajectory_pbc(proc_pdb_path: Path, xtc_path: Path, binder_chain: 
         rgs_nm.append(float(np.sqrt(np.mean(np.sum((coords - com) ** 2, axis=1)))))
 
         bh_xyz = coords[binder_heavy] * 10.0
-        th_xyz = coords[target_heavy] * 10.0
-        d_bt = np.sqrt(np.sum((bh_xyz[:, None, :] - th_xyz[None, :, :]) ** 2, axis=-1))
-        min_inter_a.append(float(np.min(d_bt)))
-        close_b_res = {atom_reskey[binder_heavy[bi]] for bi in np.where(np.min(d_bt, axis=1) <= 4.5)[0]}
-        if_res_4p5.append(len(close_b_res))
+        if target_heavy:
+            th_xyz = coords[target_heavy] * 10.0
+            d_bt = np.sqrt(np.sum((bh_xyz[:, None, :] - th_xyz[None, :, :]) ** 2, axis=-1))
+            min_inter_a.append(float(np.min(d_bt)))
+            close_b_res = {atom_reskey[binder_heavy[bi]] for bi in np.where(np.min(d_bt, axis=1) <= 4.5)[0]}
+            if_res_4p5.append(len(close_b_res))
+        else:
+            min_inter_a.append(0.0)
+            if_res_4p5.append(0)
 
-        bp_xyz = coords[binder_polar] * 10.0
-        tp_xyz = coords[target_polar] * 10.0
-        d_pol = np.sqrt(np.sum((bp_xyz[:, None, :] - tp_xyz[None, :, :]) ** 2, axis=-1))
-        polar_da_3p5.append(int(np.sum(d_pol <= 3.5)))
+        if binder_polar and target_polar:
+            bp_xyz = coords[binder_polar] * 10.0
+            tp_xyz = coords[target_polar] * 10.0
+            d_pol = np.sqrt(np.sum((bp_xyz[:, None, :] - tp_xyz[None, :, :]) ** 2, axis=-1))
+            polar_da_3p5.append(int(np.sum(d_pol <= 3.5)))
+        else:
+            polar_da_3p5.append(0)
 
     ca_stack = np.stack(aligned_coords, axis=0)[:, ca_idx, :]
     ca_mean = ca_stack.mean(axis=0)
     ca_rmsf_a = np.sqrt(np.mean(np.sum((ca_stack - ca_mean) ** 2, axis=2), axis=0)) * 10.0
     binder_ca_mask = np.array([k in binder_set for k in ca_idx], dtype=bool)
-    binder_rmsf_a = float(np.mean(ca_rmsf_a[binder_ca_mask]))
-    target_rmsf_a = float(np.mean(ca_rmsf_a[~binder_ca_mask]))
+    binder_rmsf_a = float(np.mean(ca_rmsf_a[binder_ca_mask])) if np.any(binder_ca_mask) else 0.0
+    target_rmsf_a = float(np.mean(ca_rmsf_a[~binder_ca_mask])) if np.any(~binder_ca_mask) else 0.0
 
     return {
         "n_frames": len(unwrapped_frames),
@@ -922,21 +936,26 @@ def _inspect_openmm_pdb_clashes(pdb_path: Path) -> dict[str, Any]:
     min_nonbonded_d = 999.0
     min_nonbonded_pair = ""
 
+    def _is_disulfide_sg(i_idx: int, j_idx: int, dist_a: float) -> bool:
+        same_chain = chains[i_idx] == chains[j_idx]
+        if same_chain and abs(res_seq_idx[i_idx] - res_seq_idx[j_idx]) < 4:
+            return False
+        return (
+            res_names[i_idx] == "CYS"
+            and res_names[j_idx] == "CYS"
+            and atom_names[i_idx] == "SG"
+            and atom_names[j_idx] == "SG"
+            and dist_a < 2.25
+        )
+
     for i, j in pairs:
         same_ch = chains[i] == chains[j]
         if same_ch and abs(res_seq_idx[i] - res_seq_idx[j]) <= 1:
             continue
         d = float(np.linalg.norm(xyz[i] - xyz[j]))
-        is_ss = (
-            (not same_ch)
-            and res_names[i] == "CYS"
-            and res_names[j] == "CYS"
-            and atom_names[i] == "SG"
-            and atom_names[j] == "SG"
-            and d < 2.25
-        )
-        if is_ss:
-            disulfide_inter_sg += 1
+        if _is_disulfide_sg(i, j, d):
+            if not same_ch:
+                disulfide_inter_sg += 1
             continue
         if not same_ch and d < 2.2:
             inter_nonbonded_lt_2p2 += 1
@@ -945,11 +964,13 @@ def _inspect_openmm_pdb_clashes(pdb_path: Path) -> dict[str, Any]:
             min_nonbonded_pair = f"{res_labels[i]} -- {res_labels[j]}"
 
     if min_nonbonded_d >= 900.0 and n > 1:
-        # No close pair < 2.25 A; query nearest non-adjacent heavy-atom distance up to 5.0 A
+        # No close pair < 2.25 A; query nearest non-adjacent heavy-atom distance up to 4.0 A (exempting disulfides)
         for i, j in tree.query_pairs(r=4.0):
             if chains[i] == chains[j] and abs(res_seq_idx[i] - res_seq_idx[j]) <= 1:
                 continue
             d = float(np.linalg.norm(xyz[i] - xyz[j]))
+            if _is_disulfide_sg(i, j, d):
+                continue
             if d < min_nonbonded_d:
                 min_nonbonded_d = d
                 min_nonbonded_pair = f"{res_labels[i]} -- {res_labels[j]}"

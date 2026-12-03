@@ -119,6 +119,7 @@ def verify_ledger(ledger_path: Path, root: Path) -> tuple[int, list[str]]:
     if not ledger_path.exists():
         return 0, [f"Ledger absent: {ledger_path.as_posix()}"]
     rows = read_entries(ledger_path)
+    root_res = root.resolve()
     problems: list[str] = []
     prev_hash = GENESIS_PREV
     for idx, row in enumerate(rows, start=1):
@@ -138,7 +139,12 @@ def verify_ledger(ledger_path: Path, root: Path) -> tuple[int, list[str]]:
                 if ":" in rel_posix or rel_posix.startswith("/"):
                     problems.append(f"Row {idx}: non-portable path {rel_posix}")
                     continue
-                full_p = (root / Path(rel_posix)).resolve()
+                full_p = (root_res / Path(rel_posix)).resolve()
+                try:
+                    full_p.relative_to(root_res)
+                except ValueError:
+                    problems.append(f"Row {idx}: path escapes root {rel_posix}")
+                    continue
                 if not full_p.exists():
                     problems.append(f"Row {idx} ({row.get('step')}): missing {kind} file {rel_posix}")
                 elif sha256_file(full_p) != digest:

@@ -171,7 +171,7 @@ def assign_3d_structural_roles(
 
 def scan_sequence_liabilities(seq: str) -> dict[str, Any]:
     s = seq.upper()
-    nglyc = len(re.findall(r"N[^P][ST]", s))
+    nglyc = len(re.findall(r"(?=(N[^P\s][ST]))", s))
     deam = len(re.findall(r"N[GS]", s))
     isom = len(re.findall(r"D[GS]", s))
     cys_n = s.count("C")

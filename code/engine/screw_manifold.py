@@ -424,6 +424,8 @@ def count_backbone_clashes(
     atom_keys = ("N", "CA", "C", "O", "CB")
     n_res = len(atoms["CA"])
     pts = np.vstack([atoms[k] for k in atom_keys])
+    if not bool(np.all(np.isfinite(pts))):
+        raise ValueError("Non-finite backbone coordinates in count_backbone_clashes")
     res_idx = np.tile(np.arange(n_res), len(atom_keys))
     diff = pts[:, None, :] - pts[None, :, :]
     dist = np.sqrt(np.sum(diff * diff, axis=-1))

@@ -193,6 +193,8 @@ class JointScaffold:
             CB = np.array([sm.reconstruct_virtual_cb(N[i], CA[i], C[i]) for i in range(n_res)], dtype=float)
 
         backbone_atoms = np.stack([N, CA, C, O, CB], axis=1)
+        if not bool(np.all(np.isfinite(backbone_atoms))):
+            raise ValueError("Non-finite backbone coordinates in JointScaffold.from_backbone_dict")
         if len(roles) != n_res or len(sequence) != n_res:
             raise ValueError(
                 f"Length mismatch in JointScaffold: coords={n_res}, roles={len(roles)}, seq={len(sequence)}"
@@ -342,15 +344,46 @@ class JointScaffold:
         if not npz_path.exists():
             raise FileNotFoundError(f"Missing companion NPZ file: {npz_path}")
         actual_sha = _sha256_bytes(npz_path.read_bytes())
-        expected_sha = meta.get("npz_sha256")
-        if expected_sha and actual_sha != expected_sha:
+        expected_sha = str(meta.get("npz_sha256") or "").strip()
+        if not expected_sha or actual_sha != expected_sha:
             raise ValueError(f"NPZ SHA-256 mismatch for {npz_path.name}: {actual_sha} != {expected_sha}")
+
+        pdb_rel = meta.get("pdb_file")
+        if pdb_rel:
+            pdb_path = json_path.parent / str(pdb_rel)
+            if not pdb_path.exists():
+                raise FileNotFoundError(f"Missing companion PDB file: {pdb_path}")
+            expected_pdb_sha = str(meta.get("pdb_sha256") or "").strip()
+            actual_pdb_sha = _sha256_bytes(pdb_path.read_bytes())
+            if not expected_pdb_sha or actual_pdb_sha != expected_pdb_sha:
+                raise ValueError(f"PDB SHA-256 mismatch for {pdb_path.name}: {actual_pdb_sha} != {expected_pdb_sha}")
 
         with np.load(npz_path, allow_pickle=False) as zf:
             backbone_atoms = np.array(zf["backbone_atoms"], dtype=float)
             R = np.array(zf["R"], dtype=float)
             t = np.array(zf["t"], dtype=float)
             aa_logits = np.array(zf["aa_logits"], dtype=float)
+
+        seq_str = str(meta["sequence"])
+        roles_list = list(meta["roles"])
+        n_res = len(seq_str)
+        if (
+            backbone_atoms.shape != (n_res, 5, 3)
+            or R.shape != (n_res, 3, 3)
+            or t.shape != (n_res, 3)
+            or aa_logits.shape != (n_res, 20)
+            or len(roles_list) != n_res
+        ):
+            raise ValueError(
+                f"Shape/length mismatch loading JointScaffold: seq={n_res}, bb={backbone_atoms.shape}, R={R.shape}, t={t.shape}, logits={aa_logits.shape}"
+            )
+        if not (
+            bool(np.all(np.isfinite(backbone_atoms)))
+            and bool(np.all(np.isfinite(R)))
+            and bool(np.all(np.isfinite(t)))
+            and bool(np.all(np.isfinite(aa_logits)))
+        ):
+            raise ValueError("Non-finite array values in loaded JointScaffold NPZ")
 
         for i in range(len(R)):
             ok, orth_err, det = sm.validate_so3(R[i], max_orth_err=1e-4, min_det=0.9999)
@@ -364,8 +397,8 @@ class JointScaffold:
             screw_params=dict(meta["screw_params"]),
             backbone_atoms=backbone_atoms,
             se3_frames={"R": R, "t": t},
-            roles=list(meta["roles"]),
-            sequence=str(meta["sequence"]),
+            roles=roles_list,
+            sequence=seq_str,
             aa_logits=aa_logits,
             mpnn_masks=dict(meta["mpnn_masks"]),
             liabilities=dict(meta["liabilities"]),
@@ -387,6 +420,11 @@ def validate_consistency(scaffold: JointScaffold) -> dict[str, Any]:
         failures.append("shape_mismatch")
         return {"ok": False, "failures": failures, "checks": {"shapes_valid": False}, "metrics": {}}
     checks["shapes_valid"] = True
+    if not bool(np.all(np.isfinite(bb))):
+        failures.append("nonfinite_backbone_atoms")
+        checks["finite_backbone_atoms"] = False
+        return {"ok": False, "failures": failures, "checks": checks, "metrics": {}}
+    checks["finite_backbone_atoms"] = True
 
     atoms = scaffold.to_atoms_dict()
 

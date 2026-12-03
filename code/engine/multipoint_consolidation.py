@@ -301,7 +301,10 @@ def compute_vhh_crystal_mahalanobis_d2(
 
 def pareto_front_and_hypervolume_3d(points_01: np.ndarray) -> tuple[list[int], list[float], float]:
     """Compute exact non-dominated Pareto indices, Pareto rank tiers, and 3D hypervolume in [0, 1]^3."""
-    P = np.clip(np.asarray(points_01, dtype=float), 0.0, 1.0)
+    arr = np.asarray(points_01, dtype=float)
+    if arr.size > 0 and not bool(np.all(np.isfinite(arr))):
+        raise ValueError("Non-finite coordinates in pareto_front_and_hypervolume_3d")
+    P = np.clip(arr, 0.0, 1.0)
     n = len(P)
     if n == 0:
         return [], [], 0.0
@@ -595,24 +598,46 @@ def build_sota_comparison_table(
     """Build literature-verified SOTA binder-design comparison table alongside Tectomor live IBM & staged benchmarks."""
     live_rows: list[dict[str, Any]] = []
     if live_ibm_bundle is not None:
-        mpnn_sol = live_ibm_bundle["mpnn_summary"]["by_mode"]["tectomor_soluble"]
-        mpnn_unc = live_ibm_bundle["mpnn_summary"]["by_mode"]["unconstrained_baseline"]
+        by_mode = live_ibm_bundle["mpnn_summary"]["by_mode"]
+        mpnn_unc = by_mode["unconstrained_baseline"]
+        constrained_modes = [by_mode[m] for m in ("tectomor_soluble", "tectomor_vanilla") if m in by_mode]
+        gly_zero = sum(int(m["zero_gly_count"]) for m in constrained_modes)
+        gly_total = sum(int(m["n"]) for m in constrained_modes)
+        gly_pct = (100.0 * gly_zero / gly_total) if gly_total else 0.0
+        gly_pct_str = f"{gly_pct:.0f}%" if abs(gly_pct - round(gly_pct)) < 1e-6 else f"{gly_pct:.1f}%"
+
+        mono_sum = live_ibm_bundle.get("monomer_summary") or {}
+        chiral_ok = int(mono_sum.get("chirality_pass_count", 0))
+        chiral_total = int(mono_sum.get("total_monomers", 0))
+        if chiral_total > 0:
+            chiral_pct = 100.0 * chiral_ok / chiral_total
+            chiral_pct_str = f"{chiral_pct:.0f}%" if abs(chiral_pct - round(chiral_pct)) < 1e-6 else f"{chiral_pct:.1f}%"
+            chiral_str = f"{chiral_pct_str} ({chiral_ok}/{chiral_total}) L-chiral; "
+        else:
+            chiral_str = ""
+
         cpx_rows = live_ibm_bundle["complex_rows"]
         best_boltz = max((c for c in cpx_rows if c["oracle"] == "boltz2"), key=lambda c: c["iptm"])
         best_chai = max((c for c in cpx_rows if c["oracle"] == "chai1"), key=lambda c: c["iptm"])
+        omm_sum = live_ibm_bundle.get("openmm_summary") or {}
+        omm_neg = int(omm_sum.get("negative_energy_count", 0))
+        omm_tot = int(omm_sum.get("n_complexes", 0))
+        omm_out = int(omm_sum.get("outlier_count", 0))
         rmsf_vals = [float(t["ca_rmsf_pbc_unwrapped_a"]) for t in live_ibm_bundle["md_summary"]["trajectories"]]
         rmsf_range_str = f"{min(rmsf_vals):.2f}-{max(rmsf_vals):.2f} A" if rmsf_vals else "n/a"
+        run_id = str((live_ibm_bundle.get("provenance") or {}).get("run_id") or "ibm_20261202T035905Z")
         live_rows.append(
             {
                 "method": "Tectomor (Live IBM Multi-Oracle)",
-                "identifier": "local_run:ibm_20261202T035905Z",
+                "identifier": f"local_run:{run_id}",
                 "evidence_level": "measured_ibm_cloud",
                 "scaffold_scope": "8 regular folds (VHH, DARPin, Affibody, AlphaSol, BetaPrism, HeliTriad, Toroid)",
                 "key_reported_metric": (
-                    f"100% (48/48) 0% paratope Gly vs {mpnn_unc['mean_paratope_gly_rate']*100:.2f}% unconstrained; "
-                    f"100% (72/72) L-chiral; Boltz-2 max ipTM={best_boltz['iptm']:.4f} ({best_boltz['scaffold']}); "
+                    f"{gly_pct_str} ({gly_zero}/{gly_total}) 0% paratope Gly vs {mpnn_unc['mean_paratope_gly_rate']*100:.2f}% unconstrained; "
+                    f"{chiral_str}"
+                    f"Boltz-2 max ipTM={best_boltz['iptm']:.4f} ({best_boltz['scaffold']}); "
                     f"Chai-1 max ipTM={best_chai['iptm']:.4f} ({best_chai['scaffold']}); "
-                    f"OpenMM 17/18 negative energy (1 steric outlier flagged); 0.1 ns PBC-unwrapped MD RMSF {rmsf_range_str}"
+                    f"OpenMM {omm_neg}/{omm_tot} negative energy ({omm_out} steric outlier flagged); 0.1 ns PBC-unwrapped MD RMSF {rmsf_range_str}"
                 ),
                 "known_boundary": "Computational-only; MSA-free co-folding and 0.1 ns exploratory MD; no wet-lab assay.",
             }

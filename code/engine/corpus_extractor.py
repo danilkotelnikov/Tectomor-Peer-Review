@@ -1240,7 +1240,11 @@ def extract_corpus_library(
                 if manifest_stats["used"] and mrow is None:
                     continue
                 struct = parse_mmcif_structure(fp) if _is_cif_path(fp) else parse_pdb_structure(fp)
-                eid = fp.stem.split(".")[0]
+                eid = fp.stem
+                for ext in (".pdb", ".cif", ".mmcif", ".ent"):
+                    if eid.lower().endswith(ext):
+                        eid = eid[: -len(ext)]
+                        break
                 entries.append(_extract_single_entry(eid, struct, manifest_row=mrow))
         except CorpusExtractionError as exc:
             if strict:

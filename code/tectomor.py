@@ -299,6 +299,7 @@ _AA3_TO_1: dict[str, str] = {
     "GLY": "G", "HIS": "H", "ILE": "I", "LYS": "K", "LEU": "L",
     "MET": "M", "ASN": "N", "PRO": "P", "GLN": "Q", "ARG": "R",
     "SER": "S", "THR": "T", "VAL": "V", "TRP": "W", "TYR": "Y",
+    "MSE": "M", "SEC": "C", "HSD": "H", "HSE": "H", "HSP": "H",
 }
 
 
@@ -322,11 +323,20 @@ def export_mpnn_from_pdb(
         raise ValueError(
             f"Insufficient residues ({len(res)}) on chain '{chain_id}' in {pdb_path} (available chains: {avail_chains})"
         )
-    bb_atoms = (
-        bench_mod._extract_backbone_dict(res)
-        if all(r.get("has_true_nco", r.get("n") is not None and r.get("c") is not None and r.get("o") is not None) for r in res)
-        else None
+    has_backbone_ncac = all(
+        r.get("n") is not None
+        and r.get("ca") is not None
+        and r.get("c") is not None
+        and (
+            r.get("has_true_nco")
+            or (
+                float(np.linalg.norm(np.asarray(r["n"], dtype=float) - np.asarray(r["ca"], dtype=float))) > 0.5
+                and float(np.linalg.norm(np.asarray(r["c"], dtype=float) - np.asarray(r["ca"], dtype=float))) > 0.5
+            )
+        )
+        for r in res
     )
+    bb_atoms = bench_mod._extract_backbone_dict(res) if has_backbone_ncac else None
     ca = np.array([r["ca"] for r in res], dtype=float)
     cb = np.array([r["cb"] if r["cb"] is not None else r["ca"] for r in res], dtype=float)
     seq_str = "".join(_AA3_TO_1.get(r["resname"], "A") for r in res)
@@ -404,10 +414,17 @@ def render_rich_console(doc: dict[str, Any], status_msg: str = "Ready", ascii_on
 
 
 def export_academic_capsule(out_zip: Path) -> dict[str, Any]:
-    """Package reproducible peer-review bundle with deterministic timestamps and SHA-256 verification."""
+    """Package reproducible ledger-verifiable peer-review bundle with deterministic timestamps, excluding non-ledger state/logs and sanitizing unpinned text."""
     doc = run_doctor()
     if not doc["ok"]:
         raise RuntimeError(f"Refusing academic capsule export before doctor passes: {doc}")
+    led_path = TECTOMOR_ROOT / "results" / "ledger.jsonl"
+    ledger_pinned: set[str] = set()
+    if led_path.exists():
+        for r in ledger_mod.read_entries(led_path):
+            for k in ("code", "inputs", "outputs"):
+                ledger_pinned.update((r.get(k) or {}).keys())
+
     include_files: list[Path] = []
     for sub in ("LICENSE-PROPRIETARY.md", "README.md", "tectomor.py"):
         p = TECTOMOR_ROOT / sub
@@ -417,8 +434,12 @@ def export_academic_capsule(out_zip: Path) -> dict[str, Any]:
         fdir = TECTOMOR_ROOT / folder
         if fdir.exists():
             for fp in sorted(fdir.rglob("*")):
-                if fp.is_file() and "__pycache__" not in fp.parts and "mpnn_custom" not in fp.parts and fp.suffix != ".pyc":
-                    include_files.append(fp)
+                if not fp.is_file() or "__pycache__" in fp.parts or "mpnn_custom" in fp.parts or fp.suffix == ".pyc":
+                    continue
+                rel_in = fp.relative_to(TECTOMOR_ROOT).as_posix()
+                if rel_in not in ledger_pinned and (fp.name == "state.json" or fp.suffix in (".log", ".key")):
+                    continue
+                include_files.append(fp)
     for fig_sub in ("molecullage/molecullage.json", "molecullage/tokens/tectomor.tokens.json"):
         p = TECTOMOR_ROOT / fig_sub
         if p.exists():
@@ -431,13 +452,20 @@ def export_academic_capsule(out_zip: Path) -> dict[str, Any]:
 
     out_zip.parent.mkdir(parents=True, exist_ok=True)
     fixed_dt = (2026, 11, 30, 0, 0, 0)
+    binary_exts = {".gz", ".npz", ".zip", ".png", ".pdf", ".xtc", ".cpt", ".edr", ".trr"}
+    unique_files = sorted(set(include_files), key=lambda x: x.relative_to(TECTOMOR_ROOT).as_posix())
     with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        for fp in sorted(set(include_files), key=lambda x: x.relative_to(TECTOMOR_ROOT).as_posix()):
-            rel = "tectomor/" + fp.relative_to(TECTOMOR_ROOT).as_posix()
+        for fp in unique_files:
+            rel_in = fp.relative_to(TECTOMOR_ROOT).as_posix()
+            rel = "tectomor/" + rel_in
             zi = zipfile.ZipInfo(rel, date_time=fixed_dt)
             zi.compress_type = zipfile.ZIP_DEFLATED
-            zf.writestr(zi, fp.read_bytes())
-    return {"capsule_zip": out_zip.as_posix(), "file_count": len(set(include_files)), "bytes": out_zip.stat().st_size}
+            if rel_in in ledger_pinned or rel_in == "results/ledger.jsonl" or fp.suffix.lower() in binary_exts:
+                payload = fp.read_bytes()
+            else:
+                payload = _sanitize_text_for_archive(fp.read_text(encoding="utf-8", errors="replace")).encode("utf-8")
+            zf.writestr(zi, payload)
+    return {"capsule_zip": out_zip.as_posix(), "file_count": len(unique_files), "bytes": out_zip.stat().st_size}
 
 
 # Archive export sanitizer gate applied during build.

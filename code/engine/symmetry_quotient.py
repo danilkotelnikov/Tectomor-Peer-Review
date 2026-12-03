@@ -179,7 +179,7 @@ def score_scaffold_pocket_coupling(
     docked_p = ((p_cb - p_center) @ R_dock.T) + (cleft_center + 4.5 * out_hat)
     d_mat = np.sqrt(np.sum((docked_p[:, None, :] - q_xyz[None, :, :]) ** 2, axis=-1))
     # Cap subsample of paratope points to 24 nearest cleft-facing residues for comparable Sinkhorn transport scale
-    if len(docked_p) > 24:
+    if len(docked_p) > 24 and q_xyz.shape[0] > 0:
         nearest_order = np.argsort(np.min(d_mat, axis=1))[:24]
         docked_p = docked_p[nearest_order]
         p_charges = p_charges[nearest_order]
@@ -325,7 +325,8 @@ def log_sinkhorn_pocket_ot(
 
     log_a = np.log(np.maximum(a, 1e-15))
     log_b = np.log(np.maximum(b, 1e-15))
-    K_log = -C_aug / float(epsilon)
+    with np.errstate(over="ignore"):
+        K_log = np.maximum(-C_aug / float(epsilon), -500.0)
 
     u = np.zeros(len(a), dtype=float)
     v = np.zeros(len(b), dtype=float)
@@ -352,8 +353,8 @@ def log_sinkhorn_pocket_ot(
     P_final = np.exp(K_log + u[:, None] + v[None, :])
     P_real = P_final[:n_b, :n_t]
     matched_mass = float(np.sum(P_real))
-    transport_score = float(np.sum(P_real * (-C)))
-    converged = bool(l1_err < 1e-6)
+    transport_score = float(np.sum(np.where(P_real > 1e-150, P_real * (-C), 0.0)))
+    converged = bool(math.isfinite(l1_err) and math.isfinite(matched_mass) and math.isfinite(transport_score) and l1_err < 1e-6)
     if raise_on_nonconvergence and not converged:
         raise RuntimeError(
             f"Log-Sinkhorn failed L1 < 1e-6 convergence: l1_err={l1_err:.4e} after {iters_used} iters"
