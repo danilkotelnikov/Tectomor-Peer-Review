@@ -1,33 +1,35 @@
 # Tectomor
 
 Author: Danil Kotelnikov  
-Date: 30.XI.2026  
-Licence: Arc Science Proprietary (`LICENSE-PROPRIETARY.md`), with royalty-free academic research and peer-review access (`--academic-capsule`).
+Date: 02.XII.2026  
+Licence: Arc Science Proprietary (`LICENSE-PROPRIETARY.md`), with royalty-free academic research and peer-review access (`--academic-capsule`, `--peer-review-archive`).
 
 ## Overview
 
-Tectomor is an offline Python software engine for regular protein scaffold invention, multi-point geometrical and statistical consolidation, and calibrated binder portfolio selection. It synthesizes continuous covalent backbones on the `SE(3)` screw manifold, eliminates paratope glycine and chemical sequence liabilities prior to decoding, and ranks multi-scaffold candidates under cluster-disjoint conformal bounds. This unified workflow supersedes single-scaffold linear cascades (`10.3390/ijms26199262`) with two companion journal studies and a ready-to-execute command-line platform:
+Tectomor is a proprietary Python software engine for regular mini-protein binder design, joint structure-sequence representation, orbit-quotiented symmetry cropping, cloud multi-oracle execution, and multi-point statistical consolidation. It extracts superhelical invariants from experimental structures and stores proper `SE(3)` local coordinate frames (`det(R) >= 0.9999`) inside `JointScaffold` containers. Pre-decode masks eliminate paratope glycine (`48/48` `0.00%`) and chemical liabilities prior to `ProteinMPNN`/`SolubleMPNN` sampling. Downstream modules rank multi-scaffold candidates using calibrated Platt-Mondrian intervals, Holm-Bonferroni selection (`BaSE-HB`), Blom copula deconfounding, and `3D` Pareto consolidation.
 
-- **Study I (*Bioinformatics*, Oxford Academic)**: `studies/oxford_bioinformatics_manuscript.md` covers continuous Floquet-Chasles `SE(3)` backbone synthesis, Mahalanobis crystal naturalness (`5` repeat PDBs), and `BIOMT` symmetry cropping across `6` oligomers and `49` scaffold-pocket pairs.
-- **Study II (*BMC Bioinformatics*, Springer Nature)**: `studies/bmc_bioinformatics_manuscript.md` covers dual-temperature scaffold de-buffering (`10,793` placed refolds), `12`-residue anti-Glycine-Trap grammars with `ProteinMPNN` JSONL export, Platt-Mondrian bounds, Blom copula Pareto consolidation, and Holm-Bonferroni bandits.
+- **Unified Computational IMRaD Manuscript (*BMC Bioinformatics*):** `manuscript/tectomor_imrad_manuscript.md` (sole author: `Danil Kotelnikov`) unifies `SE(3)` Floquet-Chasles backbone geometry with `BIOMT` quotient stars (`100.0%` cleft recall, up to `5,986.0x` pair-memory reduction). It consolidates `10,793` staged refolds (`3.56x` `NanoBodyBuilder2` rescue, separated from Korbeld et al. 2026 monomer realignment) with live cloud GPU runs. Those cloud runs cover `72` `ProteinMPNN`/`SolubleMPNN` sequences, `72` `ESMFold`/`NanoBodyBuilder2` monomers, `18` `Chai-1`/`Boltz-2` co-folds, `17/18` negative-energy `OpenMM` minimizations (`1` `TM-VHH-IgV` steric outlier flagged), and `4` x `0.1 ns` triclinic `PBC`-unwrapped `GROMACS` trajectories. Multi-point consolidation reports `norm01 HV = 0.68816`, unrescaled `HV = 0.48984`, and `VIF = 1.5446`, separating the companion `300`-campaign synthetic ablation (`is_synthetic_simulation = true`).
 
 ## Engine Modules
 
-Seven self-tested modules implement the geometric, sequence-grammar, and statistical workflows inside `tectomor/engine/`.
+Ten modular components implement the corpus extraction, structural representation, sequence-grammar, cloud execution, and statistical workflows inside `tectomor/engine/`:
 
 | Module | File | Function |
 |---|---|---|
 | Provenance ledger | `engine/ledger.py` | Chains code, fixture, parameter, and output `SHA-256` digests with portable POSIX paths. |
+| Corpus extractor | `engine/corpus_extractor.py` | Parses `PDB`, `mmCIF`, and `ANDD` (`real`) structures to extract Chasles invariants, dihedrals, caps, and role priors. |
+| Joint scaffold container | `engine/joint_scaffold.py` | Synchronizes `[L, 5, 3]` coordinates, proper `SE(3)` frames, sequence, logits, disulfides, and oracle metrics. |
 | Floquet screw inventor | `engine/screw_manifold.py` | Builds continuous covalent `NeRF` repeat chains, extracts Chasles invariants, and steers turns via `SMC`. |
-| Symmetry quotient | `engine/symmetry_quotient.py` | Expands proper `BIOMT` point groups, fits Monge curvature patches, and scores `49` coupled clefts via Sinkhorn `OT`. |
-| Scaffold role grammar | `engine/scaffold_grammar.py` | Assigns 3D burial, `SAP`, and `12`-residue paratope roles while exporting `ProteinMPNN` JSONL masks. |
-| Conformal portfolio | `engine/conformal_portfolio.py` | De-buffers loop residuals, fits Platt (`ECE = 0.00345`) and Mondrian (`93.51%`) bounds, and runs `BaSE-HB` bandits. |
-| Multi-point consolidation | `engine/multipoint_consolidation.py` | Integrates `20` PDBs, `10,793` refolds, `5` `GROMACS` `RMSF` runs, Mahalanobis `D^2`, Blom copula, and `3D` Pareto `HV`. |
-| Benchmark runner | `engine/benchmark_suite.py` | Stages clean-room fixtures and executes all three reproducible study benchmarks across fixed seeds. |
+| Symmetry quotient | `engine/symmetry_quotient.py` | Expands proper `BIOMT` point groups, fits Monge curvature patches, and converges `49` Sinkhorn `OT` pairs (`L1_err < 1e-6`). |
+| Scaffold role grammar | `engine/scaffold_grammar.py` | Assigns `3D` burial, `SAP`, and `12`-residue paratope roles while exporting `ProteinMPNN` JSONL masks. |
+| Cloud GPU runner | `engine/ibm_compute.py` | Manages remote GPU provisioning, `ProteinMPNN`/`ESMFold`/`NB2`/`Chai-1`/`Boltz-2`/`OpenMM`/`GROMACS` runs, and teardown. |
+| Conformal portfolio | `engine/conformal_portfolio.py` | De-buffers loop residuals, fits staged and live Platt-Mondrian bounds, unwraps `PBC` `MD`, and runs `BaSE-HB` + `DPP`. |
+| Multi-point consolidation | `engine/multipoint_consolidation.py` | Integrates cloud runs, `19` crystal PDBs plus `AFDB F1MUI7` (`NCAPG`), `10,793` refolds, Mahalanobis `D^2`, Blom copula, `3D` Pareto `HV`, and `SOTA` tables. |
+| Benchmark runner | `engine/benchmark_suite.py` | Stages clean-room fixtures and executes reproducible benchmarks across fixed seeds. |
 
 ## Continuous Scaffold Repertoire
 
-Every scaffold in `results/invented_scaffolds/` carries continuous main-chain peptide geometry (`0` chain breaks `> 1.65 A`, `max |d(C,N) - 1.329| <= 0.0011 A`) and `0` non-bonded `N, CA, C, O, CB` clashes below `2.35 A`:
+Every scaffold in `results/invented_scaffolds/` carries continuous main-chain peptide geometry (`0` chain breaks `> 1.65 A`, `0` non-bonded `N, CA, C, O, CB` clashes below `2.35 A`) inside the `99%` crystal Mahalanobis naturalness ellipsoid:
 
 - `TM-AlphaSol-L28.pdb`: Left-handed `28`-residue alpha-hairpin solenoid (`5` repeats, `140` aa, `theta = -28.02 deg`, `terminal_sap = -1.78`, `Mahalanobis D^2 = 11.20`).
 - `TM-BetaPrism-Cap24.pdb`: Left-handed `24`-residue triangular beta-prism solenoid (`5` repeats, `120` aa, `43` inter-rung beta-ladder H-bonds, `Mahalanobis D^2 = 4.72`).
@@ -38,18 +40,25 @@ Every scaffold in `results/invented_scaffolds/` carries continuous main-chain pe
 
 ## Journal Submission Readiness
 
-Both manuscripts and all three `178 mm` Nature-mode plates (`molecullage/out/tectomor_screw_atlas.pdf`, `tectomor_portfolio_benchmark.pdf`, `tectomor_multipoint_consolidation.pdf`) pass `tectomor.py --journal-check` (`ok: true`) using the red-green-free Aegean-Amethyst-Copper-Zinc palette (`CIEDE2000 = 11.5–13.6`, WCAG `>= 5.0:1`). For submission to *Frontiers in Bioinformatics* (Protein Bioinformatics section), the `154`-word Scope Statement below satisfies the `200`-word portal limit:
+The unified IMRaD manuscript (`manuscript/tectomor_imrad_manuscript.md`) and all three `178 mm` Nature-mode plates (`molecullage/out/tectomor_screw_atlas.png`, `tectomor_portfolio_benchmark.png`, `tectomor_multipoint_consolidation.png`) pass `tectomor.py --journal-check` (`ok: true`, target journal *BMC Bioinformatics*) using the red-green-free Aegean-Amethyst-Copper-Zinc palette (`CIEDE2000 = 11.5–13.6`, WCAG `>= 5.0:1`).
 
-> Computational design of modular repeat proteins and compact single-domain binders requires joint control over backbone stereochemistry, symmetric target truncation, sequence liabilities, and multi-oracle uncertainty. This work introduces Tectomor, an offline software platform that unites continuous Floquet-Chasles `SE(3)` backbone generation with multi-point statistical consolidation across `20` crystal structures, `10,793` placed loop refolds, and five explicit-solvent molecular dynamics trajectories. Continuous dihedral synthesis eliminates inter-repeat chain breaks while keeping six regular scaffold classes inside the `99%` Mahalanobis naturalness ellipsoid of deposited repeat proteins, and point-group orbit quotienting preserves `100%` of inter-subunit clefts at up to `5,986`-fold lower pair-tensor memory. Downstream, pre-decode `12`-residue burial grammars export `ProteinMPNN` constraint masks with zero paratope glycine, while cluster-split Mondrian bounds, Blom copula deconfounding, and Holm-Bonferroni bandits calibrate multi-scaffold portfolio selection directly within the scope of *Frontiers in Bioinformatics*.
+## Data Availability
+
+All preprocessed, zero-leftover compute data, `JointScaffold` packages, `ProteinMPNN` JSONL masks, co-folded complexes, `OpenMM` relaxed models, triclinic `PBC`-unwrapped `GROMACS` coordinates, consolidated statistical tables, and portable source code are publicly archived for peer review:
+
+- **GitHub Repository:** https://github.com/danilkotelnikov/Tectomor-Peer-Review
+- **GitHub Release (`v1.0.0`):** https://github.com/danilkotelnikov/Tectomor-Peer-Review/releases/tag/v1.0.0
+- **Compute Archive (`6,483,427` bytes; SHA-256 `ec8d23e9ad8b3f9caf58f6ee8ecdc875910806a298c8f14e87f5afb1df038d6e`):** https://github.com/danilkotelnikov/Tectomor-Peer-Review/releases/download/v1.0.0/Tectomor_Peer_Review_Compute_Archive.zip
+- **Checksums (`SHA256SUMS.txt`; SHA-256 `9df22db79d6aaec6b24c9d216803602fc3f9327cac3fb83be09b156384b2702e`):** https://github.com/danilkotelnikov/Tectomor-Peer-Review/releases/download/v1.0.0/SHA256SUMS.txt
 
 ## Execution Commands
 
-Run these commands in PowerShell from the worktree root to execute diagnostics, self-tests, replay checks, scaffold invention, `ProteinMPNN` mask export, and journal verification offline:
+Run these commands in PowerShell from the repository root to execute diagnostics, self-tests, ledger checks, replay checks, scaffold invention, `ProteinMPNN` mask export, and journal verification:
 
 ```powershell
-Set-Location "."
 py -3 -I -B tectomor/tectomor.py --doctor --json
 py -3 -I -B tectomor/tectomor.py --selftest --json
+py -3 -I -B tectomor/tectomor.py --verify-ledger --json
 py -3 -I -B tectomor/tectomor.py --benchmark --mode replay
 py -3 -I -B tectomor/tectomor.py --consolidate
 py -3 -I -B tectomor/tectomor.py --invent TM-BetaPrism-Cap24 --repeats 5 --seed 11
@@ -59,4 +68,4 @@ py -3 -I -B tectomor/tectomor.py --journal-check
 
 ## Evidence Boundary
 
-All backbone coordinates, Kabsch-Sander hydrogen bonds, Mahalanobis naturalness distances, `GROMACS` fluctuations, Sinkhorn couplings, and conformal intervals derive from deterministic algorithms and staged PDB or trajectory records (`no wet-lab assay`). Experimental expression, circular dichroism, melting curves, and surface plasmon resonance remain required to validate physical folding and binding in solution.
+All backbone coordinates, Kabsch-Sander hydrogen bonds, Mahalanobis naturalness distances, `ProteinMPNN`/`SolubleMPNN` scores, `ESMFold`/`NanoBodyBuilder2` refolds, `Chai-1`/`Boltz-2` co-folds, `OpenMM` energies, `0.1 ns` exploratory `GROMACS` fluctuations, Sinkhorn couplings, and conformal intervals derive strictly from computational algorithms and structural/trajectory records (`no wet-lab assay`). Experimental expression, circular dichroism, melting curves, and surface plasmon resonance remain required to validate physical folding and binding in solution.

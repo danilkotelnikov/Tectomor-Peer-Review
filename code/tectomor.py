@@ -163,56 +163,85 @@ def run_all_selftests() -> dict[str, Any]:
 
 
 def run_journal_check() -> dict[str, Any]:
-    """Programmatic pre-submission compliance check for OUP Bioinformatics, BMC Bioinformatics, and Frontiers."""
+    """Programmatic pre-submission compliance check for the unified BMC Bioinformatics IMRaD manuscript."""
     issues: list[str] = []
-    oup_path = TECTOMOR_ROOT / "studies" / "oxford_bioinformatics_manuscript.md"
-    bmc_path = TECTOMOR_ROOT / "studies" / "bmc_bioinformatics_manuscript.md"
-    tok_path = TECTOMOR_ROOT / "molecullage" / "tokens" / "tectomor.tokens.json"
+    studies_dir = TECTOMOR_ROOT / "studies"
+    for retired in ("oxford_bioinformatics_manuscript.md", "bmc_bioinformatics_manuscript.md"):
+        if (studies_dir / retired).exists():
+            issues.append(f"Retired split companion manuscript remains present: studies/{retired}")
+
+    ms_dir = TECTOMOR_ROOT / "manuscript"
+    ms_files = sorted(p for p in ms_dir.glob("*.md") if not p.name.endswith(".notes.md")) if ms_dir.exists() else []
+    manuscript_rel = ""
+    abs_words = 0
+    body_words = 0
+    ms_txt = ""
 
     def _extract_section(md: str, header: str) -> str:
-        m = re.search(rf"^##\s+{re.escape(header)}\s*$([\s\S]*?)(?=^##\s+|\Z)", md, flags=re.MULTILINE)
+        m = re.search(
+            rf"^##+\s+.*{re.escape(header)}[^\n]*$([\s\S]*?)(?=^##\s+|\Z)",
+            md,
+            flags=re.MULTILINE | re.IGNORECASE,
+        )
         return m.group(1).strip() if m else ""
 
-    oup_words_abs = 0
-    oup_words_body = 0
-    if not oup_path.exists():
-        issues.append("Missing studies/oxford_bioinformatics_manuscript.md")
+    if not ms_dir.exists():
+        issues.append("Missing tectomor/manuscript/ directory")
+    elif len(ms_files) != 1:
+        issues.append(f"Expected exactly 1 unified manuscript in tectomor/manuscript/, found {len(ms_files)}")
     else:
-        oup_txt = oup_path.read_text(encoding="utf-8")
-        abs_sec = _extract_section(oup_txt, "Abstract")
-        # Strip bold field labels when counting OUP abstract prose words (recommended <= 155 words)
-        abs_clean = re.sub(r"\*\*(Motivation|Results|Availability and Implementation|Contact|Supplementary Information):\*\*", "", abs_sec)
-        oup_words_abs = len(re.findall(r"\b\w[\w.-]*\b", abs_clean))
-        if oup_words_abs > 160 or oup_words_abs < 80:
-            issues.append(f"OUP Bioinformatics abstract word count {oup_words_abs} outside [80, 160] target")
-        for req_h in ("Introduction", "System and Methods", "Algorithm", "Implementation", "Discussion", "Data Availability", "Figure Legends", "References"):
-            if f"## {req_h}" not in oup_txt and f"### {req_h}" not in oup_txt:
-                issues.append(f"OUP manuscript missing section '{req_h}'")
-        if "Alt text:" not in oup_txt:
-            issues.append("OUP manuscript missing mandatory 'Alt text:' figure accessibility blocks")
-        body_only = re.sub(r"^##\s+References[\s\S]*$", "", oup_txt, flags=re.MULTILINE)
-        oup_words_body = len(re.findall(r"\b\w[\w.-]*\b", body_only))
-        if oup_words_body > 5000:
-            issues.append(f"OUP manuscript body words ({oup_words_body}) exceed 5,000-word limit")
+        ms_path = ms_files[0]
+        manuscript_rel = ms_path.relative_to(TECTOMOR_ROOT).as_posix()
+        ms_txt = ms_path.read_text(encoding="utf-8")
 
-    bmc_words_abs = 0
-    if not bmc_path.exists():
-        issues.append("Missing studies/bmc_bioinformatics_manuscript.md")
-    else:
-        bmc_txt = bmc_path.read_text(encoding="utf-8")
-        abs_bmc = _extract_section(bmc_txt, "Abstract")
-        abs_bmc_clean = re.sub(r"\*\*(Background|Results|Conclusions):\*\*", "", abs_bmc)
-        bmc_words_abs = len(re.findall(r"\b\w[\w.-]*\b", abs_bmc_clean))
-        if bmc_words_abs > 350 or bmc_words_abs < 120:
-            issues.append(f"BMC Bioinformatics abstract word count {bmc_words_abs} outside [120, 350] limit")
-        if re.search(r"\[\d+\]", abs_bmc):
+        abs_sec = _extract_section(ms_txt, "Abstract")
+        abs_clean = re.sub(r"\*\*(Background|Motivation|Methods|Results|Conclusions):\*\*", "", abs_sec)
+        abs_words = len(re.findall(r"\b\w[\w.-]*\b", abs_clean))
+        if abs_words < 120 or abs_words > 350:
+            issues.append(f"BMC Bioinformatics abstract word count {abs_words} outside [120, 350] limit")
+        if re.search(r"\[\s*\d+(?:\s*[,;\-–—]\s*\d+)*\s*\]", abs_sec):
             issues.append("BMC Bioinformatics abstract must not contain numbered reference citations")
-        for req_b in ("Keywords", "Background", "Implementation", "Results", "Discussion", "Conclusions", "Availability and requirements", "List of abbreviations", "Figure legends", "Declarations", "References"):
-            if f"## {req_b}" not in bmc_txt:
-                issues.append(f"BMC manuscript missing section '## {req_b}'")
-        if "**Archived version:**" not in bmc_txt:
-            issues.append("BMC Availability and requirements missing '**Archived version:**' field")
 
+        for req_sec in ("Abstract", "Introduction", "Methods", "Results", "Discussion", "References"):
+            if not re.search(rf"^##+\s+.*{re.escape(req_sec)}", ms_txt, flags=re.MULTILINE | re.IGNORECASE):
+                issues.append(f"Unified manuscript missing IMRaD section '{req_sec}'")
+        for extra_sec in ("Keywords", "Conclusions", "Availability", "Declarations", "Figure Legends"):
+            if not re.search(rf"^##+\s+.*{re.escape(extra_sec)}", ms_txt, flags=re.MULTILINE | re.IGNORECASE):
+                issues.append(f"Unified manuscript missing BMC section '{extra_sec}'")
+
+        if "Danil Kotelnikov" not in ms_txt:
+            issues.append("Unified manuscript missing sole author 'Danil Kotelnikov'")
+        if "no wet-lab assay" not in ms_txt.lower():
+            issues.append("Unified manuscript missing computational boundary phrase 'no wet-lab assay'")
+        if "Alt text:" not in ms_txt:
+            issues.append("Unified manuscript missing mandatory 'Alt text:' figure accessibility blocks")
+        if "https://github.com/danilkotelnikov/Tectomor-Peer-Review" not in ms_txt:
+            issues.append("Unified manuscript missing verified Cloud Data repository URL")
+        if "ec8d23e9ad8b3f9caf58f6ee8ecdc875910806a298c8f14e87f5afb1df038d6e" not in ms_txt:
+            issues.append("Unified manuscript missing verified peer-review archive SHA-256 digest")
+
+        blocked_dois = (
+            "10.1016/j.febslet.2010.04.014",
+            "10.1038/nature12651",
+            "10.1038/s41592-022-01585-1",
+            "10.1038/s41587-026-03187-0",
+        )
+        for bad_doi in blocked_dois:
+            if bad_doi in ms_txt:
+                issues.append(f"Unified manuscript cites quarantined BLOCKED DOI: {bad_doi}")
+
+        scan_targets: dict[str, bytes] = {manuscript_rel: ms_txt.encode("utf-8")}
+        readme_path = TECTOMOR_ROOT / "README.md"
+        if readme_path.exists():
+            scan_targets["README.md"] = readme_path.read_bytes()
+        scan_res = scan_staged_archive_bytes(scan_targets)
+        if scan_res["total_hits"] > 0:
+            issues.append(f"Forbidden AI/harness/workstation tokens found: {scan_res['hits'][:3]}")
+
+        body_only = re.sub(r"^##\s+References[\s\S]*$", "", ms_txt, flags=re.MULTILINE)
+        body_words = len(re.findall(r"\b\w[\w.-]*\b", body_only))
+
+    tok_path = TECTOMOR_ROOT / "molecullage" / "tokens" / "tectomor.tokens.json"
     min_ciede = 0.0
     if not tok_path.exists():
         issues.append("Missing molecullage/tokens/tectomor.tokens.json")
@@ -229,21 +258,27 @@ def run_journal_check() -> dict[str, Any]:
         issues.append(f"Engine doctor failed: {doc['ledger_problems']}")
 
     cons_path = TECTOMOR_ROOT / "results" / "multipoint_consolidation.json"
-    if cons_path.exists() and oup_path.exists() and bmc_path.exists():
+    if cons_path.exists() and ms_txt:
         cons = json.loads(cons_path.read_text(encoding="utf-8"))
         cp_blk = cons["copula_pareto_and_pocket_matrix"]
         hv_str = f"{cp_blk['pareto_dominated_hypervolume_3d']:.3f}"
+        hv_unrescaled_str = f"{cp_blk['pareto_dominated_hypervolume_3d_unrescaled']:.3f}"
         vif_str = f"{cp_blk['copula_variance_inflation_vif']:.2f}"
-        if hv_str not in oup_txt or hv_str not in bmc_txt:
-            issues.append(f"Manuscripts out of sync with live 3D Pareto HV ({hv_str})")
-        if vif_str not in oup_txt or vif_str not in bmc_txt:
-            issues.append(f"Manuscripts out of sync with live Copula VIF ({vif_str})")
+        if hv_str not in ms_txt:
+            issues.append(f"Manuscript out of sync with live 3D Pareto HV ({hv_str})")
+        if hv_unrescaled_str not in ms_txt:
+            issues.append(f"Manuscript out of sync with live unrescaled 3D Pareto HV ({hv_unrescaled_str})")
+        if vif_str not in ms_txt:
+            issues.append(f"Manuscript out of sync with live Copula VIF ({vif_str})")
 
     return {
         "ok": len(issues) == 0,
-        "oup_abstract_words": oup_words_abs,
-        "oup_body_words": oup_words_body,
-        "bmc_abstract_words": bmc_words_abs,
+        "target_journal": "BMC Bioinformatics",
+        "manuscript": manuscript_rel,
+        "manuscript_path": manuscript_rel,
+        "unified_manuscript": manuscript_rel,
+        "abstract_words": abs_words,
+        "body_words": body_words,
         "palette_min_ciede2000": min_ciede,
         "issues": issues,
     }
@@ -378,7 +413,7 @@ def export_academic_capsule(out_zip: Path) -> dict[str, Any]:
         p = TECTOMOR_ROOT / sub
         if p.exists():
             include_files.append(p)
-    for folder in ("config", "engine", "fixtures", "remote", "results", "studies"):
+    for folder in ("config", "engine", "fixtures", "remote", "results", "manuscript"):
         fdir = TECTOMOR_ROOT / folder
         if fdir.exists():
             for fp in sorted(fdir.rglob("*")):
@@ -1342,7 +1377,7 @@ def run_interactive_console(
                 status = "Scaffold PDB missing; run --benchmark first."
         elif raw == "j":
             jc = run_journal_check()
-            status = f"Journal check {'PASS' if jc['ok'] else 'FAIL'} (OUP abs={jc['oup_abstract_words']}w, BMC abs={jc['bmc_abstract_words']}w, CIEDE={jc['palette_min_ciede2000']})"
+            status = f"Journal check {'PASS' if jc['ok'] else 'FAIL'} (target={jc['target_journal']}, abs={jc['abstract_words']}w, CIEDE={jc['palette_min_ciede2000']})"
         else:
             status = f"Unknown key '{raw}'; choose i, b, c, m, j, or q."
 
